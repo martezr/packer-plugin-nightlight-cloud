@@ -1,24 +1,28 @@
 // Copyright (c) HashiCorp, Inc.
 // SPDX-License-Identifier: MPL-2.0
 
-package scaffolding
+package nightlight
+
+import "github.com/martezr/nightlight-client-go"
 
 // packersdk.Artifact implementation
 type Artifact struct {
+	builderID        string
+	nightlightClient *nightlight.Client
 	// StateData should store data such as GeneratedData
 	// to be shared with post-processors
 	StateData map[string]interface{}
 }
 
-func (*Artifact) BuilderId() string {
-	return BuilderId
+func (a *Artifact) BuilderId() string {
+	return a.builderID
 }
 
 func (a *Artifact) Files() []string {
 	return []string{}
 }
 
-func (*Artifact) Id() string {
+func (a *Artifact) Id() string {
 	return ""
 }
 
@@ -31,5 +35,6 @@ func (a *Artifact) State(name string) interface{} {
 }
 
 func (a *Artifact) Destroy() error {
+	a.nightlightClient.DeleteInstance("")
 	return nil
 }

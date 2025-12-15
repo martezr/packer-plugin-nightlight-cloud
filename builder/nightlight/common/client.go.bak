@@ -1,0 +1,19 @@
+package nightlight
+
+import (
+	"fmt"
+
+	"github.com/martezr/nightlight-client-go"
+)
+
+func NewNightlightClient(config Config) (*nightlight.Client, error) {
+	host := config.NightlightHost
+	fmt.Printf("host: %s", host)
+	host = "http://10.0.0.235"
+	client, err := nightlight.NewClient(&host)
+	if err != nil {
+		return nil, err
+	}
+
+	return client, nil
+}

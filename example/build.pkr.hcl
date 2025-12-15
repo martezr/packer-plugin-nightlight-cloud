@@ -1,43 +1,73 @@
 # Copyright (c) HashiCorp, Inc.
 # SPDX-License-Identifier: MPL-2.0
 
-packer {
-  required_plugins {
-    scaffolding = {
-      version = ">=v0.1.0"
-      source  = "github.com/hashicorp/scaffolding"
-    }
+#packer {
+#  required_plugins {
+#    nightlight = {
+#      version = ">=v0.0.1"
+#      source  = "github.com/martezr/nightlight-cloud"
+#    }
+#  }
+#}
+
+
+source "nightlight-cloud-iso" "example" {
+  instance_name = "packer-alpine-iso"
+  description   = "Alpine Linux ISO built with Packer"
+  cpu_sockets   = 1
+  cpu_cores     = 2
+  memory_mb     = 1024
+#  network_interface {
+#    network_id = "default-network"
+#    type       = "virtio"
+#  }
+#  storage_volume {
+#    size_gb      = 10
+#    storage_type = "thin"
+#    datastore_id = "defaultdatastore"
+#  }
+  cdrom {
+    boot_order = 1
+    connected  = true
+    path       = "/opt/nightlight/volumes/datastore-5hyktg4le0/alpine-virt-3.22.1-x86_64.iso"
   }
-}
-
-source "scaffolding-my-builder" "foo-example" {
-  mock = local.foo
-}
-
-source "scaffolding-my-builder" "bar-example" {
-  mock = local.bar
+  boot_wait = "30s"
+  boot_keygroup_interval = "500ms"
+  boot_command = [
+    "root<enter><wait>",
+    "setup-alpine<enter><wait>", // Start Alpine Linux installation
+    "us<enter><wait>",           // Enter keyboard
+    "us<enter><wait5>",          // Enter keyboard variant
+    "alpinetemp<enter><wait>", // Enter virtual machine hostname
+    "eth0<enter><wait>",
+    "dhcp<enter><wait>",
+    "n<enter><wait5>",
+    "password123<enter><wait>", // Enter Password
+    "password123<enter><wait>", // Confirm Password
+    "<enter><wait>",            // Timezone - Lowercase doesn't register properly
+    "none<enter><wait5>",        // Proxy
+    "r<enter><wait5>",           // APK Mirror
+    "no<enter><wait>",          // Create user
+    "openssh<enter><wait5>",     // SSH Server
+    "yes<enter><wait>",         // Allow root login
+    "none<enter><wait>",        // SSH Key
+    "vda<enter><wait>",         // Install DISK
+    "sys<enter><wait10>",         // Install DISK
+    "y<enter><wait30>",           // Wipe Disk
+    # "mount /dev/vda3 /mnt<enter>",
+    # "chroot /mnt<enter>",
+    # "sed -i -e 's/#//g' /etc/apk/repositories<enter>",
+    # "apk update<enter>",
+    # "apk -U add qemu-guest-agent && rc-service qemu-guest-agent start<enter>",
+    # "rc-update add qemu-guest-agent default<enter>",
+    # "exit<enter>",
+    # "umount /mnt<enter>",
+    "reboot<enter>" // Reboot System
+  ]
 }
 
 build {
   sources = [
-    "source.scaffolding-my-builder.foo-example",
+    "source.nightlight-cloud-iso.example",
   ]
-
-  source "source.scaffolding-my-builder.bar-example" {
-    name = "bar"
-  }
-
-  provisioner "scaffolding-my-provisioner" {
-    only = ["scaffolding-my-builder.foo-example"]
-    mock = "foo: ${local.foo}"
-  }
-
-  provisioner "scaffolding-my-provisioner" {
-    only = ["scaffolding-my-builder.bar"]
-    mock = "bar: ${local.bar}"
-  }
-
-  post-processor "scaffolding-my-post-processor" {
-    mock = "post-processor mock-config"
-  }
 }

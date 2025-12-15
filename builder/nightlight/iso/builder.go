@@ -1,27 +1,17 @@
-// Copyright (c) HashiCorp, Inc.
-// SPDX-License-Identifier: MPL-2.0
-
-//go:generate packer-sdc mapstructure-to-hcl2 -type Config
-
-package scaffolding
+package iso
 
 import (
 	"context"
 
 	"github.com/hashicorp/hcl/v2/hcldec"
-	"github.com/hashicorp/packer-plugin-sdk/common"
 	"github.com/hashicorp/packer-plugin-sdk/multistep"
 	"github.com/hashicorp/packer-plugin-sdk/multistep/commonsteps"
 	"github.com/hashicorp/packer-plugin-sdk/packer"
 	"github.com/hashicorp/packer-plugin-sdk/template/config"
+	nightlightcommon "github.com/martezr/packer-plugin-nightlight-cloud/builder/nightlight/common"
 )
 
-const BuilderId = "scaffolding.builder"
-
-type Config struct {
-	common.PackerConfig `mapstructure:",squash"`
-	MockOption          string `mapstructure:"mock"`
-}
+const BuilderId = "nightlight-iso.builder"
 
 type Builder struct {
 	config Config
@@ -45,19 +35,46 @@ func (b *Builder) Prepare(raws ...interface{}) (generatedVars []string, warnings
 }
 
 func (b *Builder) Run(ctx context.Context, ui packer.Ui, hook packer.Hook) (packer.Artifact, error) {
+	state := new(multistep.BasicStateBag)
+	state.Put("debug", b.config.PackerDebug)
+	state.Put("hook", hook)
+	state.Put("ui", ui)
+
 	steps := []multistep.Step{}
 
+	// Set the address for the HTTP server based on the configuration
+	// provided by the user.
+	if addrs := b.config.HTTPConfig.HTTPAddress; addrs != "" && addrs != DefaultHttpBindAddress {
+		// Validate and use the specified HTTPAddress.
+		err := ValidateHTTPAddress(addrs)
+		if err != nil {
+			ui.Errorf("error validating IP address for HTTP server: %s", err)
+			return nil, err
+		}
+		state.Put("http_bind_address", addrs)
+	} else if intf := b.config.HTTPConfig.HTTPInterface; intf != "" {
+		// Use the specified HTTPInterface.
+		state.Put("http_interface", intf)
+	}
+
 	steps = append(steps,
-		&StepSayConfig{
-			MockConfig: b.config.MockOption,
+		&StepCreateInstance{
+			builder: b,
 		},
 		new(commonsteps.StepProvision),
 	)
 
-	// Setup the state bag and initial state for the steps
-	state := new(multistep.BasicStateBag)
-	state.Put("hook", hook)
-	state.Put("ui", ui)
+	steps = append(steps,
+		commonsteps.HTTPServerFromHTTPConfig(&b.config.HTTPConfig),
+		&StepBootCommand{
+			Config: &b.config.BootConfig,
+			Ctx:    b.config.Ctx,
+		},
+	)
+
+	steps = append(steps,
+		new(commonsteps.StepProvision),
+	)
 
 	// Set the value of the generated data that will become available to provisioners.
 	// To share the data with post-processors, use the StateData in the artifact.
@@ -74,7 +91,7 @@ func (b *Builder) Run(ctx context.Context, ui packer.Ui, hook packer.Hook) (pack
 		return nil, err.(error)
 	}
 
-	artifact := &Artifact{
+	artifact := &nightlightcommon.Artifact{
 		// Add the builder generated data to the artifact StateData so that post-processors
 		// can access them.
 		StateData: map[string]interface{}{"generated_data": state.Get("generated_data")},

@@ -1,0 +1,24 @@
+<!-- Code generated from the comments of the Config struct in builder/nightlight/iso/config.go; DO NOT EDIT MANUALLY -->
+
+- `ip_wait_timeout` (duration string | ex: "1h5m2s") - Amount of time to wait for VM's IP, similar to 'ssh_timeout'.
+  Defaults to 30m (30 minutes). See the Golang
+  [ParseDuration](https://golang.org/pkg/time/#ParseDuration) documentation
+  for full details.
+
+- `http_template_directory` (string) - HTTP Template Directory
+
+- `convert_to_template` (bool) - Whether to convert the instance to a virtual image
+
+- `template_name` (string) - The name of the virtual image to create.
+
+- `description` (string) - The description of the instance to provision.
+
+- `secure_boot` (bool) - Secure Boot
+
+- `tpm` (bool) - TPM
+
+- `win_autoattend` (string) - Win Autoattend
+
+- `cdrom` ([]CDROM) - CDRO Ms
+
+<!-- End of code generated from the comments of the Config struct in builder/nightlight/iso/config.go; -->
