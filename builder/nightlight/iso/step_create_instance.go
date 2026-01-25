@@ -23,13 +23,14 @@ func (s *StepCreateInstance) Run(_ context.Context, state multistep.StateBag) mu
 
 	ui.Say("Creating Nightlight instance...")
 
-	host := "http://10.0.0.235"
+	host := s.builder.config.URL
 	client, err := nightlight.NewClient(&host)
 	if err != nil {
 		ui.Error(fmt.Sprintf("Error creating Nightlight client: %s", err))
 		state.Put("error", err)
 		return multistep.ActionHalt
 	}
+	state.Put("client", client)
 	instance := nightlight.Instance{
 		Name:          s.builder.config.InstanceName,
 		Description:   s.builder.config.Description,

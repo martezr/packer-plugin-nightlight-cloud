@@ -10,8 +10,14 @@
 #  }
 #}
 
+data "nightlight-cloud-datastore" "example" {
+  url = "http://10.0.0.237"
+  name = "nfsdatastore"
+}
+
 
 source "nightlight-cloud-iso" "example" {
+  url = "http://10.0.0.237"
   instance_name = "azlocal"
   description   = "Alpine Linux ISO built with Packer"
   boot_type     = "uefi"
@@ -36,7 +42,7 @@ source "nightlight-cloud-iso" "example" {
   cdrom {
     boot_order = 2
     connected  = true
-    path       = "/opt/nightlight/volumes/datastore-55mkw8wly2/AzureLocal24H2.26100.1742.LCM.12.2509.0.3051.x64.en-us.iso"
+    path       = "${data.nightlight-cloud-datastore.example.local_path}/AzureLocal24H2.26100.1742.LCM.12.2509.0.3051.x64.en-us.iso"
   }
   boot_wait              = "7s"
   boot_keygroup_interval = "500ms"

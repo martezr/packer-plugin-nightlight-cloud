@@ -137,12 +137,7 @@ func (s *StepBootCommand) Run(ctx context.Context, state multistep.StateBag) mul
 
 	ui.Say("Creating Nightlight instance...")
 
-	host := "http://10.0.0.235"
-	client, err := nightlight.NewClient(&host)
-	if err != nil {
-		ui.Error(err.Error())
-		return multistep.ActionHalt
-	}
+	client := state.Get("client").(*nightlight.Client)
 
 	//var keyAlt, keyCtrl, keyShift bool
 	sendCodes := func(code key.Code, down bool) error {

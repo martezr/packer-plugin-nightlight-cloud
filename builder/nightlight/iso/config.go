@@ -20,6 +20,7 @@ type Config struct {
 	//bootcommand.BootConfig    `mapstructure:",squash"`
 	BootConfig BootConfig          `mapstructure:",squash"`
 	Comm       communicator.Config `mapstructure:",squash"`
+	URL        string              `mapstructure:"url"`
 
 	// Amount of time to wait for VM's IP, similar to 'ssh_timeout'.
 	// Defaults to 30m (30 minutes). See the Golang

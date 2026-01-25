@@ -11,7 +11,13 @@
 #}
 
 
+data "nightlight-cloud-datastore" "example" {
+  url = "http://10.0.0.237"
+  name = "nfsdatastore"
+}
+
 source "nightlight-cloud-iso" "example" {
+  url = "http://10.0.0.237"
   instance_name = "packer-alpine-iso"
   description   = "Alpine Linux ISO built with Packer"
   cpu_sockets   = 1
@@ -27,10 +33,18 @@ source "nightlight-cloud-iso" "example" {
 #    datastore_id = "defaultdatastore"
 #  }
   cdrom {
-    boot_order = 1
+    boot_order = 2
     connected  = true
-    path       = "/opt/nightlight/volumes/datastore-5hyktg4le0/alpine-virt-3.22.1-x86_64.iso"
+    path       = "${data.nightlight-cloud-datastore.example.local_path}/alpine-virt-3.22.1-x86_64.iso"
   }
+
+  storage_volume {
+    size_gb      = 10
+    boot_order   = 1
+    bus_type     = "virtio"
+    datastore_id = "defaultdatastore"
+  }
+
   boot_wait = "30s"
   boot_keygroup_interval = "500ms"
   boot_command = [
@@ -64,6 +78,13 @@ source "nightlight-cloud-iso" "example" {
     # "umount /mnt<enter>",
     "reboot<enter>" // Reboot System
   ]
+  network_interface {
+    boot_order  = 3
+    model       = "e1000"
+    bridge_name = "nightlight"
+    connected   = true
+  }
+
 }
 
 build {
